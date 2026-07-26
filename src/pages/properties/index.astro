@@ -1,0 +1,141 @@
+---
+import { getProperties } from "../../lib/properties";
+
+const properties = await getProperties();
+
+const title = "Properties | Astro Property Demo";
+const description =
+  "A defensive Astro property listing demo built around imperfect third-party API data.";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://example.com/properties" />
+  </head>
+
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Astro + defensive API integration</p>
+        <h1>Property Search</h1>
+        <p>
+          Listing records are normalized before reaching the UI, so malformed
+          upstream data does not break the page.
+        </p>
+      </header>
+
+      <section class="grid">
+        {
+          properties.map((property) => (
+            <article class="card">
+              <img src={property.image} alt={property.title} loading="lazy" />
+
+              <div class="content">
+                {property.degraded && (
+                  <span class="warning">Partial upstream data</span>
+                )}
+
+                <h2>
+                  <a href={`/properties/${property.slug}`}>
+                    {property.title}
+                  </a>
+                </h2>
+
+                <p>{property.city}</p>
+
+                <strong>
+                  {property.price
+                    ? `$${property.price.toLocaleString("en-US")}`
+                    : "Price on request"}
+                </strong>
+
+                <p>
+                  {property.bedrooms ?? "—"} beds ·{" "}
+                  {property.bathrooms ?? "—"} baths
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f6f7f9;
+    color: #171717;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 48px 20px;
+  }
+
+  header {
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    margin: 0 0 12px;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
+  }
+
+  .card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+
+  .content {
+    padding: 20px;
+  }
+
+  .content h2 {
+    margin-bottom: 8px;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  .warning {
+    display: inline-block;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+    background: #fff0c2;
+    padding: 5px 8px;
+    border-radius: 20px;
+  }
+</style>

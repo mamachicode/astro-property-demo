@@ -2,6 +2,9 @@
 import { getProperties } from "../../lib/properties";
 
 const properties = await getProperties();
+const receivedCount = properties.length;
+const degradedCount = properties.filter((p) => p.degraded).length;
+const healthyCount = receivedCount - degradedCount;
 
 const title = "Properties | Astro Property Demo";
 const description =
@@ -27,6 +30,46 @@ const description =
           upstream data does not break the page.
         </p>
       </header>
+
+      <section class="health">
+        <div class="health-header">
+          <div>
+            <p class="eyebrow">CRM Integration Health</p>
+            <h2>Defensive data pipeline</h2>
+          </div>
+
+          <div class="stats">
+            <span><strong>{receivedCount}</strong> received</span>
+            <span><strong>{healthyCount}</strong> healthy</span>
+            <span><strong>{degradedCount}</strong> degraded</span>
+            <span><strong>0</strong> page failures</span>
+          </div>
+        </div>
+
+        <div class="pipeline">
+          <div>
+            <h3>Raw CRM payload</h3>
+            <code>title: null</code>
+            <code>price: "BAD_DATA"</code>
+            <code>image: missing</code>
+            <code>city: "Valparaíso"</code>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div>
+            <h3>Normalized output</h3>
+            <code>Property details unavailable</code>
+            <code>Price on request</code>
+            <code>Fallback image</code>
+            <code>Valparaíso</code>
+          </div>
+        </div>
+
+        <p class="health-note">
+          Malformed upstream data is isolated before reaching the rendering layer.
+        </p>
+      </section>
 
       <section class="grid">
         {
@@ -138,4 +181,70 @@ const description =
     padding: 5px 8px;
     border-radius: 20px;
   }
+
+  .health {
+    background: #171717;
+    color: white;
+    padding: 24px;
+    border-radius: 18px;
+    margin-bottom: 32px;
+  }
+
+  .health h2 {
+    margin: 4px 0 0;
+  }
+
+  .health-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .stats span {
+    background: #2a2a2a;
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .pipeline code {
+    display: block;
+    padding: 5px 0;
+    color: #ddd;
+  }
+
+  .arrow {
+    font-size: 2rem;
+  }
+
+  .health-note {
+    margin: 24px 0 0;
+    color: #ccc;
+  }
+
+  @media (max-width: 650px) {
+    .pipeline {
+      grid-template-columns: 1fr;
+    }
+
+    .arrow {
+      transform: rotate(90deg);
+      width: fit-content;
+    }
+  }
+
 </style>
